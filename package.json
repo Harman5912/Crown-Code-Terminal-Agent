@@ -1,0 +1,61 @@
+{
+  "name": "crown-code",
+  "version": "0.1.0",
+  "description": "A premium terminal coding agent with Claude Code-level UX",
+  "type": "module",
+  "bin": {
+    "crown": "./dist/cli.js",
+    "crown-code": "./dist/cli.js",
+    "crwn": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsup src/cli.tsx --format esm --dts --clean",
+    "dev": "tsup src/cli.tsx --format esm --watch",
+    "start": "node dist/cli.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint src/ --ext .ts,.tsx",
+    "lint:fix": "eslint src/ --ext .ts,.tsx --fix",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write 'src/**/*.{ts,tsx}' 'tests/**/*.{ts,tsx}'"
+  },
+  "dependencies": {
+    "ink": "^5.1.0",
+    "ink-text-input": "^6.0.0",
+    "ink-spinner": "^5.0.0",
+    "ink-select-input": "^6.0.0",
+    "react": "^18.3.1",
+    "zustand": "^4.5.2",
+    "nanoid": "^5.0.7",
+    "chalk": "^5.3.0",
+    "diff": "^5.2.0",
+    "cosmiconfig": "^9.0.0",
+    "dotenv": "^16.4.5",
+    "yargs": "^17.7.2",
+    "yargs-parser": "^21.1.1",
+    "cli-spinners": "^2.9.2"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.3",
+    "tsup": "^8.2.4",
+    "vitest": "^2.0.5",
+    "@types/react": "^18.3.3",
+    "@types/node": "^20.14.10",
+    "@types/diff": "^5.2.1",
+    "@types/yargs": "^17.0.33",
+    "eslint": "^9.8.0",
+    "prettier": "^3.3.3"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "terminal",
+    "coding-agent",
+    "ai",
+    "cli",
+    "developer-tools"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crown Code — Terminal Preview</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg-primary: #0B0B0D;
+    --bg-secondary: #111114;
+    --bg-panel: #17171B;
+    --bg-hover: #202026;
+    --text-primary: #F5F5F5;
+    --text-secondary: #C7C7CC;
+    --text-muted: #85858D;
+    --accent-primary: #FF3B30;
+    --accent-bright: #FF453A;
+    --accent-soft: #FF6B63;
+    --success: #55D187;
+    --warning: #FFCC66;
+    --info: #7FB3FF;
+    --error: #FF453A;
+    --border: #2A2A30;
+    --border-muted: #1E1E24;
+    --diff-added: #55D187;
+    --diff-removed: #FF453A;
+    --diff-added-bg: #1A3A2A;
+    --diff-removed-bg: #3A1A1A;
+    --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'SF Mono', 'Consolas', monospace;
+  }
+
+  body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  .terminal {
+    width: 900px;
+    max-width: 100%;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,59,48,0.1);
+  }
+
+  .terminal-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .terminal-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+  }
+  .terminal-dot.red { background: var(--accent-primary); }
+  .terminal-dot.yellow { background: var(--warning); }
+  .terminal-dot.green { background: var(--success); }
+
+  .terminal-title {
+    flex: 1;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+
+  .terminal-body {
+    padding: 0;
+    min-height: 600px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+  }
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .header-brand {
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+  }
+  .header-brand .crown { color: var(--accent-primary); }
+  .header-brand .code { color: var(--text-primary); }
+  .header-path {
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+  .header-git {
+    color: var(--accent-soft);
+    font-size: 12px;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .header-right .dot {
+    color: var(--success);
+  }
+  .header-right .label {
+    color: var(--text-muted);
+  }
+  .header-right .model {
+    color: var(--text-muted);
+  }
+
+  .separator {
+    height: 1px;
+    background: var(--border);
+    margin: 0 12px;
+  }
+
+  /* Empty State */
+  .empty-state {
+    flex: 1;
+    padding: 24px 20px;
+  }
+  .logo {
+    font-size: 11px;
+    line-height: 1.2;
+    margin-bottom: 0;
+    white-space: pre;
+  }
+  .logo .crown { color: var(--accent-primary); }
+  .logo .code { color: var(--text-primary); }
+  .logo-label {
+    color: var(--text-muted);
+    font-size: 11px;
+    margin-bottom: 8px;
+    padding-left: 2px;
+  }
+  .tagline {
+    color: var(--text-muted);
+    font-size: 12px;
+    margin-bottom: 16px;
+  }
+  .prompt-dir {
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+  .suggestions {
+    color: var(--text-secondary);
+    font-size: 13px;
+    margin-bottom: 8px;
+  }
+  .suggestion-item {
+    padding: 1px 0;
+  }
+  .suggestion-item.active {
+    color: var(--accent-primary);
+  }
+  .hint-separator {
+    color: var(--border);
+    margin: 16px 0 12px 0;
+  }
+  .hint {
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+
+  /* Messages */
+  .messages {
+    flex: 1;
+    padding: 12px 16px;
+    overflow-y: auto;
+  }
+
+  .msg-user {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .msg-user .prompt {
+    color: var(--accent-primary);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .msg-user .content {
+    color: var(--text-primary);
+  }
+
+  .msg-assistant {
+    margin-bottom: 16px;
+  }
+  .msg-assistant .content {
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+  .msg-assistant .content p {
+    margin-bottom: 6px;
+  }
+
+  /* Tool calls */
+  .tool-call {
+    display: flex;
+    gap: 6px;
+    padding: 2px 0 2px 8px;
+    font-size: 12px;
+  }
+  .tool-call .icon { flex-shrink: 0; }
+  .tool-call .icon.running { color: var(--accent-primary); }
+  .tool-call .icon.success { color: var(--success); }
+  .tool-call .icon.error { color: var(--error); }
+  .tool-call .icon.queued { color: var(--text-muted); }
+  .tool-call .name { color: var(--text-primary); font-weight: 600; }
+  .tool-call .detail { color: var(--text-muted); }
+  .tool-call .status { color: var(--success); font-size: 11px; }
+
+  .tool-output {
+    padding: 4px 12px 4px 28px;
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+
+  /* Diff */
+  .diff-block {
+    margin: 4px 0 8px 8px;
+    border-left: 2px solid var(--border);
+    padding-left: 8px;
+  }
+  .diff-header {
+    display: flex;
+    gap: 8px;
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+  .diff-header .file { color: var(--text-primary); font-weight: 600; }
+  .diff-header .added { color: var(--success); }
+  .diff-header .removed { color: var(--error); }
+  .diff-line {
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .diff-line.add { color: var(--diff-added); background: var(--diff-added-bg); padding: 0 4px; border-radius: 2px; }
+  .diff-line.remove { color: var(--diff-removed); background: var(--diff-removed-bg); padding: 0 4px; border-radius: 2px; }
+  .diff-line.context { color: var(--text-muted); }
+  .diff-line .num { color: var(--text-muted); display: inline-block; width: 32px; text-align: right; margin-right: 8px; user-select: none; }
+
+  /* Plan */
+  .plan {
+    border: 1px solid var(--accent-primary);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 8px 0;
+  }
+  .plan-title {
+    color: var(--text-primary);
+    font-weight: 700;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .plan-step {
+    display: flex;
+    gap: 8px;
+    font-size: 12px;
+    padding: 2px 0;
+  }
+  .plan-step .num { color: var(--text-muted); width: 20px; }
+  .plan-step .desc { color: var(--text-secondary); }
+  .plan-step .status-done { color: var(--success); }
+  .plan-step .status-active { color: var(--accent-primary); }
+  .plan-step .status-pending { color: var(--text-muted); }
+
+  /* Input area */
+  .input-area {
+    padding: 8px 16px;
+  }
+  .input-box {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-panel);
+  }
+  .input-box .prompt-char {
+    color: var(--accent-primary);
+    font-weight: 700;
+    flex-shrink: 0;
+    line-height: 1.5;
+  }
+  .input-box .input-text {
+    color: var(--text-muted);
+    flex: 1;
+  }
+  .input-box .input-text.has-text {
+    color: var(--text-primary);
+  }
+  .input-box .cursor {
+    color: var(--accent-primary);
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+
+  /* Status Bar */
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 16px;
+    font-size: 11px;
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border);
+  }
+  .status-bar .left {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .status-bar .right {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .status-bar .label { color: var(--text-muted); }
+  .status-bar .branch { color: var(--text-muted); }
+  .status-bar .files { color: var(--text-muted); }
+  .status-bar .context-bar { display: flex; gap: 4px; align-items: center; }
+  .status-bar .context-bar .bar-text { color: var(--text-muted); }
+  .context-fill { color: var(--accent-primary); }
+  .context-empty { color: var(--text-muted); opacity: 0.4; }
+  .status-bar .ready { color: var(--success); }
+  .status-bar .working { color: var(--accent-primary); }
+
+  /* Permission Dialog */
+  .permission {
+    border: 1px solid var(--warning);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 8px 16px;
+    background: rgba(255, 204, 102, 0.05);
+  }
+  .permission .title {
+    color: var(--warning);
+    font-weight: 700;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .permission .desc {
+    color: var(--text-secondary);
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+  .permission .command {
+    color: var(--text-primary);
+    font-size: 13px;
+    padding: 4px 8px;
+    margin: 8px 0;
+    background: var(--bg-panel);
+    border-radius: 4px;
+  }
+  .permission .warning-text {
+    color: var(--text-muted);
+    font-size: 11px;
+    margin-bottom: 10px;
+  }
+  .permission .option {
+    display: flex;
+    gap: 8px;
+    font-size: 12px;
+    padding: 2px 0;
+  }
+  .permission .option .arrow { color: var(--accent-primary); }
+  .permission .option .text { color: var(--text-secondary); }
+  .permission .option.active .text { color: var(--text-primary); }
+
+  /* Spinner animation */
+  .spinner {
+    display: inline-block;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin {
+    0% { content: '◐'; }
+    25% { content: '◓'; }
+    50% { content: '◑'; }
+    75% { content: '◒'; }
+  }
+
+  /* Command Palette */
+  .command-palette {
+    border: 1px solid var(--accent-primary);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 8px 16px;
+  }
+  .command-palette .search {
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+  .command-palette .category {
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 8px;
+    margin-bottom: 4px;
+  }
+  .command-palette .cmd {
+    display: flex;
+    gap: 10px;
+    padding: 3px 0;
+    font-size: 12px;
+  }
+  .command-palette .cmd .arrow { color: var(--accent-primary); }
+  .command-palette .cmd .arrow.inactive { color: transparent; }
+  .command-palette .cmd .label { color: var(--text-secondary); }
+  .command-palette .cmd .label.active { color: var(--text-primary); font-weight: 600; }
+  .command-palette .cmd .desc { color: var(--text-muted); }
+
+  /* Responsive */
+  @media (max-width: 700px) {
+    .terminal { border-radius: 0; border: none; }
+    body { padding: 0; }
+    .logo { font-size: 9px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="terminal">
+  <div class="terminal-bar">
+    <div class="terminal-dot red"></div>
+    <div class="terminal-dot yellow"></div>
+    <div class="terminal-dot green"></div>
+    <div class="terminal-title">crown-code — ~/projects/my-app</div>
+  </div>
+
+  <div class="terminal-body">
+    <!-- Header -->
+    <div class="header">
+      <div class="header-left">
+        <span class="header-brand"><span class="crown">Crown</span> <span class="code">Code</span></span>
+        <span class="header-path">~/projects/my-app</span>
+        <span class="header-git">main ●</span>
+      </div>
+      <div class="header-right">
+        <span class="dot">●</span>
+        <span class="label">Ready</span>
+        <span class="model">Claude</span>
+      </div>
+    </div>
+    <div class="separator"></div>
+
+    <!-- Conversation Area -->
+    <div class="messages" id="messages">
+      <!-- Simulated conversation -->
+      <div class="msg-user">
+        <span class="prompt">›</span>
+        <span class="content">Add authentication middleware to protect the API routes</span>
+      </div>
+
+      <div class="msg-assistant">
+        <div class="tool-call">
+          <span class="icon success">✓</span>
+          <span class="name">List</span>
+          <span class="detail">src/</span>
+        </div>
+        <div class="tool-call">
+          <span class="icon success">✓</span>
+          <span class="name">Read</span>
+          <span class="detail">src/server.ts</span>
+        </div>
+        <div class="tool-call">
+          <span class="icon success">✓</span>
+          <span class="name">Read</span>
+          <span class="detail">src/routes/api.ts</span>
+        </div>
+
+        <div style="margin-top: 10px;">
+          <div class="content">
+            <p>I'll add authentication middleware to protect your API routes. Here's the plan:</p>
+          </div>
+
+          <div class="plan">
+            <div class="plan-title">Authentication Middleware</div>
+            <div class="plan-step"><span class="num">1.</span><span class="desc">Create auth middleware</span><span class="status-done">✓</span></div>
+            <div class="plan-step"><span class="num">2.</span><span class="desc">Protect API routes</span><span class="status-active">◉</span></div>
+            <div class="plan-step"><span class="num">3.</span><span class="desc">Add token validation</span><span class="status-pending">○</span></div>
+            <div class="plan-step"><span class="num">4.</span><span class="desc">Write tests</span><span class="status-pending">○</span></div>
+            <div class="plan-step"><span class="num">5.</span><span class="desc">Run test suite</span><span class="status-pending">○</span></div>
+          </div>
+
+          <div class="content" style="margin-top: 8px;">
+            <p>Creating the auth middleware first...</p>
+          </div>
+
+          <div class="tool-call">
+            <span class="icon running">◉</span>
+            <span class="name">Write</span>
+            <span class="detail">src/middleware/auth.ts</span>
+          </div>
+
+          <!-- Diff showing the change -->
+          <div class="diff-block">
+            <div class="diff-header">
+              <span class="file">src/middleware/auth.ts</span>
+              <span class="added">+18</span>
+            </div>
+            <div class="diff-line add"><span class="num">1</span>import { Request, Response, NextFunction } from 'express';</div>
+            <div class="diff-line add"><span class="num">2</span>import { verifyToken } from '../auth/jwt.js';</div>
+            <div class="diff-line add"><span class="num">3</span></div>
+            <div class="diff-line add"><span class="num">4</span>export async function authMiddleware(</div>
+            <div class="diff-line add"><span class="num">5</span>  req: Request, res: Response, next: NextFunction</div>
+            <div class="diff-line add"><span class="num">6</span>) {</div>
+            <div class="diff-line add"><span class="num">7</span>  const token = req.headers.authorization?.split(' ')[1];</div>
+            <div class="diff-line add"><span class="num">8</span>  if (!token) return res.status(401).json({ error: 'No token' });</div>
+            <div class="diff-line add"><span class="num">9</span></div>
+            <div class="diff-line add"><span class="num">10</span>  try {</div>
+            <div class="diff-line add"><span class="num">11</span>    const payload = await verifyToken(token);</div>
+            <div class="diff-line add"><span class="num">12</span>    req.user = payload;</div>
+            <div class="diff-line add"><span class="num">13</span>    next();</div>
+            <div class="diff-line add"><span class="num">14</span>  } catch {</div>
+            <div class="diff-line add"><span class="num">15</span>    res.status(401).json({ error: 'Invalid token' });</div>
+            <div class="diff-line add"><span class="num">16</span>  }</div>
+            <div class="diff-line add"><span class="num">17</span>}</div>
+          </div>
+
+          <div class="diff-block">
+            <div class="diff-header">
+              <span class="file">src/routes/api.ts</span>
+              <span class="added">+2</span>
+              <span class="removed">-1</span>
+            </div>
+            <div class="diff-line context"><span class="num">14</span>import { Router } from 'express';</div>
+            <div class="diff-line add"><span class="num">15</span>import { authMiddleware } from '../middleware/auth.js';</div>
+            <div class="diff-line context"><span class="num">16</span></div>
+            <div class="diff-line context"><span class="num">17</span>const router = Router();</div>
+            <div class="diff-line context"><span class="num">18</span></div>
+            <div class="diff-line remove"><span class="num">19</span>router.get('/api/users', getUsers);</div>
+            <div class="diff-line add"><span class="num">19</span>router.get('/api/users', authMiddleware, getUsers);</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Permission Dialog -->
+      <div class="permission">
+        <div class="title">⚠ Permission required</div>
+        <div class="desc">The agent wants to execute:</div>
+        <div class="command">npm test</div>
+        <div class="warning-text">This command will run the test suite against your project.</div>
+        <div class="option active"><span class="arrow">❯</span><span class="text">Allow once</span></div>
+        <div class="option"><span class="arrow inactive"> </span><span class="text">Always allow this tool</span></div>
+        <div class="option"><span class="arrow inactive"> </span><span class="text">Deny</span></div>
+      </div>
+    </div>
+
+    <div class="separator"></div>
+
+    <!-- Command Palette -->
+    <div class="command-palette">
+      <div class="search">Search commands...<span class="cursor">█</span></div>
+      <div class="category">Git</div>
+      <div class="cmd"><span class="arrow">❯</span><span class="label active">Show Git Status</span><span class="desc">View repository status</span></div>
+      <div class="cmd"><span class="arrow inactive"> </span><span class="label">Show Git Diff</span><span class="desc">View current changes</span></div>
+      <div class="cmd"><span class="arrow inactive"> </span><span class="label">Show Git Log</span><span class="desc">View recent commits</span></div>
+      <div class="category">Chat</div>
+      <div class="cmd"><span class="arrow inactive"> </span><span class="label">Clear Conversation</span><span class="desc">Start fresh</span></div>
+      <div class="cmd"><span class="arrow inactive"> </span><span class="label">Compress Context</span><span class="desc">Free up context space</span></div>
+    </div>
+
+    <div class="separator"></div>
+
+    <!-- Input Area -->
+    <div class="input-area">
+      <div class="input-box">
+        <span class="prompt-char">›</span>
+        <span class="input-text has-text">Run the tests and show me the results</span>
+        <span class="cursor">█</span>
+      </div>
+    </div>
+
+    <div class="separator"></div>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <div class="left">
+        <span class="label">my-app</span>
+        <span class="branch">main</span>
+        <span class="files">12 files</span>
+      </div>
+      <div class="right">
+        <div class="context-bar">
+          <span class="bar-text">Context</span>
+          <span class="context-fill">████████████</span><span class="context-empty">░░░░</span>
+          <span class="bar-text">68%</span>
+        </div>
+        <span class="label">12 msgs</span>
+        <span class="working">◉ Working</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

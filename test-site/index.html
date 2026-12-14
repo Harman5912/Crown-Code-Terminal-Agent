@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crown Code — AI Coding Agent</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0B0B0D;
+      color: #F5F5F5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo { font-size: 4rem; font-weight: 900; letter-spacing: -2px; }
+    .crown { color: #E11D48; }
+    .code { color: #F5F5F5; }
+    .subtitle { color: #85858D; font-size: 1.2rem; margin-top: 0.5rem; }
+    .features { margin-top: 3rem; text-align: center; }
+    .features h3 { color: #C7C7CC; margin-bottom: 1rem; }
+    .features ul { list-style: none; }
+    .features li { color: #85858D; padding: 0.5rem 0; }
+    .features li::before { content: '✓ '; color: #E11D48; }
+    .cta {
+      margin-top: 3rem;
+      padding: 1rem 3rem;
+      background: #E11D48;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .cta:hover { background: #F43F5E; }
+  </style>
+</head>
+<body>
+  <div class="logo">
+    <span class="crown">CROWN</span> <span class="code">CODE</span>
+  </div>
+  <div class="subtitle">AI Coding Agent</div>
+  <div class="features">
+    <h3>Features</h3>
+    <ul>
+      <li>Read, write, and edit files</li>
+      <li>Execute terminal commands</li>
+      <li>Search codebases</li>
+      <li>Git integration</li>
+      <li>Multi-provider support</li>
+      <li>Local model support (Ollama)</li>
+    </ul>
+  </div>
+  <button class="cta" onclick="alert('Welcome to Crown Code!')">Get Started</button>
+</body>
+</html>

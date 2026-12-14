@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crown Code — AI Coding Agent</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0B0B0D; color: #F5F5F5; min-height: 100vh; overflow-x: hidden;
+    }
+
+    /* ── Hero Section ── */
+    .hero {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; min-height: 100vh; text-align: center; padding: 2rem;
+      background: radial-gradient(ellipse at 50% 30%, rgba(225,29,72,0.1) 0%, transparent 60%);
+    }
+    .logo { font-size: 5rem; font-weight: 900; letter-spacing: -3px; animation: slideDown 0.8s ease; }
+    .crown { color: #E11D48; text-shadow: 0 0 40px rgba(225,29,72,0.3); }
+    .code { color: #F5F5F5; }
+    .tagline { color: #85858D; font-size: 1.4rem; margin: 1rem 0 3rem; animation: fadeIn 1s ease 0.3s both; }
+
+    /* ── Terminal Preview ── */
+    .terminal {
+      background: #111114; border: 1px solid #2A2A30; border-radius: 12px;
+      max-width: 700px; width: 100%; margin-bottom: 3rem; overflow: hidden;
+      animation: fadeIn 1s ease 0.5s both; text-align: left;
+    }
+    .terminal-bar {
+      background: #17171B; padding: 0.7rem 1rem; display: flex; align-items: center; gap: 0.5rem;
+      border-bottom: 1px solid #2A2A30;
+    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot-r { background: #FF5F57; }
+    .dot-y { background: #FFBD2E; }
+    .dot-g { background: #28CA42; }
+    .terminal-title { color: #85858D; font-size: 0.8rem; margin-left: 0.5rem; }
+    .terminal-body { padding: 1.5rem; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 0.85rem; line-height: 1.6; }
+    .prompt { color: #E11D48; }
+    .cmd { color: #F5F5F5; }
+    .output { color: #85858D; }
+    .success { color: #55D187; }
+    .cursor { display: inline-block; width: 8px; height: 16px; background: #E11D48; animation: blink 1s step-end infinite; vertical-align: text-bottom; }
+
+    /* ── Features ── */
+    .features {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;
+      max-width: 900px; margin: 0 auto 3rem; padding: 0 2rem;
+      animation: fadeIn 1s ease 0.7s both;
+    }
+    .feature {
+      background: #111114; border: 1px solid #2A2A30; border-radius: 12px;
+      padding: 2rem 1.5rem; text-align: center; transition: all 0.3s ease;
+    }
+    .feature:hover { transform: translateY(-6px); border-color: #E11D48; box-shadow: 0 8px 30px rgba(225,29,72,0.15); }
+    .feature-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+    .feature h3 { color: #F5F5F5; margin-bottom: 0.5rem; font-size: 1.1rem; }
+    .feature p { color: #85858D; font-size: 0.9rem; line-height: 1.5; }
+
+    /* ── Providers ── */
+    .providers { text-align: center; padding: 3rem 2rem; animation: fadeIn 1s ease 0.9s both; }
+    .providers h3 { color: #C7C7CC; font-size: 1.2rem; margin-bottom: 1.5rem; }
+    .provider-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; max-width: 700px; margin: 0 auto; }
+    .provider-tag {
+      background: #17171B; border: 1px solid #2A2A30; border-radius: 8px;
+      padding: 0.5rem 1.2rem; color: #C7C7CC; font-size: 0.85rem; transition: border-color 0.2s;
+    }
+    .provider-tag:hover { border-color: #E11D48; }
+    .provider-tag.local { border-color: #55D187; color: #55D187; }
+
+    /* ── CTA ── */
+    .cta-section { text-align: center; padding: 3rem 2rem; animation: fadeIn 1s ease 1.1s both; }
+    .cta {
+      display: inline-block; padding: 1rem 3rem; background: #E11D48; color: white;
+      border: none; border-radius: 8px; font-size: 1.2rem; font-weight: 600;
+      cursor: pointer; transition: all 0.3s ease; text-decoration: none;
+    }
+    .cta:hover { background: #F43F5E; transform: scale(1.05); box-shadow: 0 8px 30px rgba(225,29,72,0.3); }
+    .install { color: #85858D; font-family: monospace; margin-top: 1.5rem; font-size: 0.9rem; }
+    .install code { color: #E11D48; background: #17171B; padding: 0.3rem 0.8rem; border-radius: 4px; }
+
+    /* ── Footer ── */
+    .footer { text-align: center; padding: 2rem; color: #555; font-size: 0.8rem; border-top: 1px solid #1E1E24; }
+
+    /* ── Animations ── */
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes blink { 50% { opacity: 0; } }
+    @keyframes typing { from { width: 0; } to { width: 100%; } }
+
+    @media (max-width: 768px) {
+      .features { grid-template-columns: 1fr; }
+      .logo { font-size: 3rem; }
+      .terminal-body { font-size: 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hero">
+    <div class="logo">
+      <span class="crown">CROWN</span> <span class="code">CODE</span>
+    </div>
+    <div class="tagline">AI Coding Agent for Your Terminal</div>
+
+    <div class="terminal">
+      <div class="terminal-bar">
+        <div class="dot dot-r"></div>
+        <div class="dot dot-y"></div>
+        <div class="dot dot-g"></div>
+        <span class="terminal-title">crown — ~/my-project</span>
+      </div>
+      <div class="terminal-body">
+        <div><span class="prompt">❯</span> <span class="cmd">crown</span></div>
+        <div class="output">CROWN CODE v0.1.0</div>
+        <div class="output">Initializing workspace...</div>
+        <div class="success">✓ Ollama detected — qwen3-coder:30b ready</div>
+        <div class="success">✓ 42 source files indexed</div>
+        <div class="success">✓ Agent ready</div>
+        <div><span class="prompt">❯</span> <span class="cmd">Fix the failing authentication tests</span></div>
+        <div class="success">✓ Read auth/service.ts</div>
+        <div class="success">✓ Found bug at line 47</div>
+        <div class="success">✓ Fixed invalid token validation</div>
+        <div class="success">✓ All 23 tests passing</div>
+        <div><span class="prompt">❯</span> <span class="cursor"></span></div>
+      </div>
+    </div>
+
+    <div class="features">
+      <div class="feature">
+        <div class="feature-icon">⚡</div>
+        <h3>Smart Editing</h3>
+        <p>Read, write, and edit files with precision. Understands context and makes surgical changes.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🔍</div>
+        <h3>Code Search</h3>
+        <p>Search codebases with ripgrep-powered tools. Find anything instantly.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🚀</div>
+        <h3>Terminal Power</h3>
+        <p>Run commands, tests, builds, and git operations — all from the agent.</p>
+      </div>
+    </div>
+
+    <div class="providers">
+      <h3>Works with your favorite models</h3>
+      <div class="provider-grid">
+        <div class="provider-tag">Anthropic</div>
+        <div class="provider-tag">OpenAI</div>
+        <div class="provider-tag">Google</div>
+        <div class="provider-tag">NVIDIA NIM</div>
+        <div class="provider-tag">Groq</div>
+        <div class="provider-tag">DeepSeek</div>
+        <div class="provider-tag">Together AI</div>
+        <div class="provider-tag">OpenRouter</div>
+        <div class="provider-tag local">Ollama (Local)</div>
+      </div>
+    </div>
+
+    <div class="cta-section">
+      <button class="cta" onclick="alert('Welcome to Crown Code!')">Get Started</button>
+      <div class="install">Install: <code>npm install -g crown-code</code></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Crown Code v0.1.0 — Open source AI coding agent — Built with ❤️ and Ollama
+  </div>
+
+</body>
+</html>
